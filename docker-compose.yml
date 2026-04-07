@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  logistics-ai:
+    build: .
+    container_name: logistics-ai-system
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - HOST=0.0.0.0
+      - PORT=8000
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# To use:
+# 1. Set ANTHROPIC_API_KEY in .env file
+# 2. Run: docker-compose up -d
+# 3. Access UI: open frontend.html in browser
+# 4. API available at http://localhost:8000

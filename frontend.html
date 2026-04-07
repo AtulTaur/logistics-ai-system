@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics AI System</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .upload-zone {
+            border: 3px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-zone:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-zone.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+        }
+
+        .btn-secondary:hover {
+            background: #38a169;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .document-info {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .document-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .document-info p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .answer-box {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .answer-box h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .answer-text {
+            color: #444;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .confidence-bar {
+            background: #e2e8f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .confidence-fill.low {
+            background: linear-gradient(90deg, #f56565, #e53e3e);
+        }
+
+        .confidence-fill.medium {
+            background: linear-gradient(90deg, #ed8936, #dd6b20);
+        }
+
+        .sources {
+            margin-top: 20px;
+        }
+
+        .source-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .source-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .source-text {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .badge-warning {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .badge-info {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+
+        .extraction-result {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .extraction-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .extraction-field {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .extraction-field label {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .extraction-field value {
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .null-value {
+            color: #999;
+            font-style: italic;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .extraction-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const API_BASE = "http://localhost:8000";
+
+        function App() {
+            const [currentDoc, setCurrentDoc] = useState(null);
+            const [uploading, setUploading] = useState(false);
+            const [asking, setAsking] = useState(false);
+            const [extracting, setExtracting] = useState(false);
+            const [question, setQuestion] = useState("");
+            const [answer, setAnswer] = useState(null);
+            const [extraction, setExtraction] = useState(null);
+            const [statusMessage, setStatusMessage] = useState(null);
+
+            const handleFileUpload = async (file) => {
+                if (!file) return;
+
+                setUploading(true);
+                setStatusMessage(null);
+
+                const formData = new FormData();
+                formData.append("file", file);
+
+                try {
+                    const response = await fetch(`${API_BASE}/upload`, {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        setCurrentDoc(data);
+                        setStatusMessage({ type: "success", text: `Document uploaded successfully! Created ${data.chunks_created} chunks.` });
+                        setAnswer(null);
+                        setExtraction(null);
+                    } else {
+                        setStatusMessage({ type: "error", text: data.detail || "Upload failed" });
+                    }
+                } catch (error) {
+                    setStatusMessage({ type: "error", text: `Error: ${error.message}` });
+                }
+
+                setUploading(false);
+            };
+
+            const handleAskQuestion = async () => {
+                if (!currentDoc || !question.trim()) return;
+
+                setAsking(true);
+                setStatusMessage(null);
+
+                try {
+                    const response = await fetch(`${API_BASE}/ask`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            document_id: currentDoc.document_id,
+                            question: question,
+                            confidence_threshold: 0.5
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        setAnswer(data);
+                    } else {
+                        setStatusMessage({ type: "error", text: data.detail || "Question failed" });
+                    }
+                } catch (error) {
+                    setStatusMessage({ type: "error", text: `Error: ${error.message}` });
+                }
+
+                setAsking(false);
+            };
+
+            const handleExtract = async () => {
+                if (!currentDoc) return;
+
+                setExtracting(true);
+                setStatusMessage(null);
+
+                try {
+                    const response = await fetch(`${API_BASE}/extract`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            document_id: currentDoc.document_id
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        setExtraction(data);
+                    } else {
+                        setStatusMessage({ type: "error", text: data.detail || "Extraction failed" });
+                    }
+                } catch (error) {
+                    setStatusMessage({ type: "error", text: `Error: ${error.message}` });
+                }
+
+                setExtracting(false);
+            };
+
+            const getConfidenceClass = (confidence) => {
+                if (confidence >= 0.7) return "";
+                if (confidence >= 0.5) return "medium";
+                return "low";
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>🚚 Logistics AI System</h1>
+                        <p>Upload logistics documents and interact with them using natural language</p>
+                    </div>
+
+                    {statusMessage && (
+                        <div className={`status-message status-${statusMessage.type}`}>
+                            {statusMessage.text}
+                        </div>
+                    )}
+
+                    <div className="main-grid">
+                        {/* Upload Section */}
+                        <div className="card">
+                            <h2>📄 Upload Document</h2>
+                            
+                            <div 
+                                className="upload-zone"
+                                onClick={() => document.getElementById('fileInput').click()}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    handleFileUpload(e.dataTransfer.files[0]);
+                                }}
+                                onDragOver={(e) => {
+                                    e.preventDefault();
+                                    e.currentTarget.classList.add('dragover');
+                                }}
+                                onDragLeave={(e) => {
+                                    e.currentTarget.classList.remove('dragover');
+                                }}
+                            >
+                                {uploading ? (
+                                    <div className="spinner"></div>
+                                ) : (
+                                    <>
+                                        <p style={{ fontSize: '48px', marginBottom: '10px' }}>📁</p>
+                                        <p style={{ color: '#667eea', fontWeight: '600' }}>
+                                            Click or drag to upload
+                                        </p>
+                                        <p style={{ color: '#999', marginTop: '10px' }}>
+                                            Supported: PDF, DOCX, TXT
+                                        </p>
+                                    </>
+                                )}
+                            </div>
+
+                            <input 
+                                id="fileInput"
+                                type="file" 
+                                accept=".pdf,.docx,.txt"
+                                onChange={(e) => handleFileUpload(e.target.files[0])}
+                            />
+
+                            {currentDoc && (
+                                <div className="document-info">
+                                    <h3>Current Document</h3>
+                                    <p><strong>File:</strong> {currentDoc.filename}</p>
+                                    <p><strong>Chunks:</strong> {currentDoc.chunks_created}</p>
+                                    <p><strong>ID:</strong> {currentDoc.document_id.substring(0, 8)}...</p>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Q&A Section */}
+                        <div className="card">
+                            <h2>💬 Ask Questions</h2>
+                            
+                            <div className="input-group">
+                                <label>Your Question</label>
+                                <textarea 
+                                    rows="3"
+                                    placeholder="e.g., What is the carrier rate?"
+                                    value={question}
+                                    onChange={(e) => setQuestion(e.target.value)}
+                                    disabled={!currentDoc}
+                                />
+                            </div>
+
+                            <button 
+                                className="btn" 
+                                onClick={handleAskQuestion}
+                                disabled={!currentDoc || asking || !question.trim()}
+                                style={{ width: '100%' }}
+                            >
+                                {asking ? "Processing..." : "Ask Question"}
+                            </button>
+
+                            {answer && (
+                                <div className="answer-box">
+                                    <h3>Answer</h3>
+                                    <div className="answer-text">{answer.answer}</div>
+
+                                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: '600' }}>
+                                        Confidence Score
+                                    </label>
+                                    <div className="confidence-bar">
+                                        <div 
+                                            className={`confidence-fill ${getConfidenceClass(answer.confidence)}`}
+                                            style={{ width: `${answer.confidence * 100}%` }}
+                                        >
+                                            {(answer.confidence * 100).toFixed(0)}%
+                                        </div>
+                                    </div>
+
+                                    {answer.sources && answer.sources.length > 0 && (
+                                        <div className="sources">
+                                            <h4 style={{ marginBottom: '10px' }}>Supporting Sources</h4>
+                                            {answer.sources.map((source, idx) => (
+                                                <div key={idx} className="source-item">
+                                                    <div className="source-header">
+                                                        <span className="badge badge-info">
+                                                            Source {idx + 1}
+                                                        </span>
+                                                        <span className="badge badge-success">
+                                                            {(source.similarity * 100).toFixed(0)}% match
+                                                        </span>
+                                                    </div>
+                                                    <div className="source-text">{source.text}</div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Extraction Section */}
+                    <div className="card">
+                        <h2>🔍 Structured Data Extraction</h2>
+                        <p style={{ color: '#666', marginBottom: '20px' }}>
+                            Extract predefined shipment fields from the document
+                        </p>
+
+                        <button 
+                            className="btn btn-secondary" 
+                            onClick={handleExtract}
+                            disabled={!currentDoc || extracting}
+                        >
+                            {extracting ? "Extracting..." : "Extract Shipment Data"}
+                        </button>
+
+                        {extraction && (
+                            <div className="extraction-result">
+                                <h3 style={{ marginBottom: '20px' }}>Extracted Data</h3>
+                                <div className="extraction-grid">
+                                    {Object.entries(extraction).map(([key, value]) => (
+                                        <div key={key} className="extraction-field">
+                                            <label>{key.replace(/_/g, ' ')}</label>
+                                            <div className={value ? "" : "null-value"}>
+                                                {value || "Not found"}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
